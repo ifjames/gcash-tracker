@@ -1,9 +1,9 @@
-import { initializeApp } from "firebase/app";
-import { getAuth } from "firebase/auth";
-import { getFirestore } from "firebase/firestore";
+import { initializeApp, getApps, type FirebaseApp } from "firebase/app";
+import { getAuth, type Auth } from "firebase/auth";
+import { getFirestore, type Firestore } from "firebase/firestore";
 
 const firebaseConfig = {
-  apiKey: "AIzaSyDwYSVHBksbuwBLl3x3BVhxWc3zxANqcgk",
+  apiKey: import.meta.env.VITE_GOOGLE_API_KEY || "",
   authDomain: "gcashtrack.firebaseapp.com",
   projectId: "gcashtrack",
   storageBucket: "gcashtrack.firebasestorage.app",
@@ -11,6 +11,22 @@ const firebaseConfig = {
   appId: "1:1089386131247:web:201d17e56cc3857e16fbda",
 };
 
-const app = initializeApp(firebaseConfig);
-export const auth = getAuth(app);
-export const db = getFirestore(app);
+let app: FirebaseApp | undefined;
+let auth: Auth;
+let db: Firestore;
+
+try {
+  const existingApps = getApps();
+  if (existingApps.length > 0) {
+    app = existingApps[0];
+  } else {
+    app = initializeApp(firebaseConfig);
+  }
+  auth = getAuth(app);
+  db = getFirestore(app);
+} catch (error) {
+  console.error("Firebase initialization error:", error);
+  throw error;
+}
+
+export { auth, db };
