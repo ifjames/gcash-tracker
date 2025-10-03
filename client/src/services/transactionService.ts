@@ -6,7 +6,6 @@ import {
   doc,
   query,
   where,
-  orderBy,
   onSnapshot,
   Timestamp,
   getDocs,
@@ -76,11 +75,10 @@ export const transactionService = {
   async getTransactions(userId: string): Promise<Transaction[]> {
     const q = query(
       collection(db, COLLECTION_NAME),
-      where("userId", "==", userId),
-      orderBy("date", "desc")
+      where("userId", "==", userId)
     );
     const querySnapshot = await getDocs(q);
-    return querySnapshot.docs.map((doc) => {
+    const transactions = querySnapshot.docs.map((doc) => {
       const data = doc.data() as FirestoreTransaction;
       return {
         id: doc.id,
@@ -91,6 +89,8 @@ export const transactionService = {
         date: data.date.toDate(),
       };
     });
+    
+    return transactions.sort((a, b) => b.date.getTime() - a.date.getTime());
   },
 
   // Subscribe to real-time updates
@@ -100,8 +100,7 @@ export const transactionService = {
   ): () => void {
     const q = query(
       collection(db, COLLECTION_NAME),
-      where("userId", "==", userId),
-      orderBy("date", "desc")
+      where("userId", "==", userId)
     );
 
     const unsubscribe = onSnapshot(q, (querySnapshot) => {
@@ -116,7 +115,9 @@ export const transactionService = {
           date: data.date.toDate(),
         };
       });
-      callback(transactions);
+      
+      const sortedTransactions = transactions.sort((a, b) => b.date.getTime() - a.date.getTime());
+      callback(sortedTransactions);
     });
 
     return unsubscribe;
