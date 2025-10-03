@@ -11,6 +11,9 @@ import { AuthProvider } from "@/components/auth-provider";
 import { useAuth } from "@/hooks/useAuth";
 import LoginPage from "@/pages/login";
 import DashboardPage from "@/pages/dashboard";
+import TransactionsPage from "@/pages/transactions";
+import AnalyticsPage from "@/pages/analytics";
+import SettingsPage from "@/pages/settings";
 import NotFound from "@/pages/not-found";
 
 function Router() {
@@ -23,19 +26,9 @@ function Router() {
   return (
     <Switch>
       <Route path="/" component={DashboardPage} />
-      <Route path="/transactions" component={DashboardPage} />
-      <Route path="/analytics">
-        <div className="p-6">
-          <h1 className="text-3xl font-bold">Analytics</h1>
-          <p className="text-muted-foreground mt-2">Coming soon...</p>
-        </div>
-      </Route>
-      <Route path="/settings">
-        <div className="p-6">
-          <h1 className="text-3xl font-bold">Settings</h1>
-          <p className="text-muted-foreground mt-2">Coming soon...</p>
-        </div>
-      </Route>
+      <Route path="/transactions" component={TransactionsPage} />
+      <Route path="/analytics" component={AnalyticsPage} />
+      <Route path="/settings" component={SettingsPage} />
       <Route component={NotFound} />
     </Switch>
   );
@@ -66,14 +59,14 @@ function AppContent() {
 
   return (
     <SidebarProvider style={style as React.CSSProperties}>
-      <div className="flex h-screen w-full">
+      <div className="flex h-screen w-full overflow-hidden">
         <AppSidebar />
-        <div className="flex flex-col flex-1">
-          <header className="flex items-center justify-between p-4 border-b">
+        <div className="flex flex-col flex-1 min-w-0">
+          <header className="flex items-center justify-between p-3 sm:p-4 border-b shrink-0">
             <SidebarTrigger data-testid="button-sidebar-toggle" />
             <ThemeToggle />
           </header>
-          <main className="flex-1 overflow-auto p-6">
+          <main className="flex-1 overflow-auto p-4 sm:p-6">
             <Router />
           </main>
         </div>

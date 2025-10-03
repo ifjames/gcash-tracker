@@ -3,7 +3,8 @@ import { Wallet, TrendingUp, TrendingDown, Receipt } from "lucide-react";
 import { StatCard } from "@/components/stat-card";
 import { TransactionTable, Transaction } from "@/components/transaction-table";
 import { AddTransactionDialog } from "@/components/add-transaction-dialog";
-import { SearchFilter } from "@/components/search-filter";
+import { Card, CardHeader, CardTitle, CardDescription, CardContent } from "@/components/ui/card";
+import { Button } from "@/components/ui/button";
 import { useAuth } from "@/hooks/useAuth";
 import { transactionService } from "@/services/transactionService";
 import Swal from "sweetalert2";
@@ -11,9 +12,6 @@ import Swal from "sweetalert2";
 export default function DashboardPage() {
   const { user } = useAuth();
   const [transactions, setTransactions] = useState<Transaction[]>([]);
-  const [filteredTransactions, setFilteredTransactions] = useState<Transaction[]>([]);
-  const [searchQuery, setSearchQuery] = useState("");
-  const [filters, setFilters] = useState<{ category?: string; type?: string }>({});
   const [isLoading, setIsLoading] = useState(true);
 
   useEffect(() => {
@@ -23,7 +21,6 @@ export default function DashboardPage() {
       user.uid,
       (newTransactions) => {
         setTransactions(newTransactions);
-        applyFilters(newTransactions, searchQuery, filters);
         setIsLoading(false);
       }
     );
@@ -83,55 +80,6 @@ export default function DashboardPage() {
     }
   };
 
-  const applyFilters = (
-    txns: Transaction[],
-    query: string,
-    activeFilters: { category?: string; type?: string }
-  ) => {
-    let filtered = txns;
-
-    if (query) {
-      filtered = filtered.filter(
-        (t) =>
-          t.description.toLowerCase().includes(query.toLowerCase()) ||
-          t.category.toLowerCase().includes(query.toLowerCase())
-      );
-    }
-
-    if (activeFilters.category) {
-      filtered = filtered.filter((t) => t.category === activeFilters.category);
-    }
-
-    if (activeFilters.type && activeFilters.type !== "all") {
-      filtered = filtered.filter((t) => t.type === activeFilters.type);
-    }
-
-    setFilteredTransactions(filtered);
-  };
-
-  const handleSearch = (query: string) => {
-    setSearchQuery(query);
-    applyFilters(transactions, query, filters);
-  };
-
-  const handleFilterCategory = (category: string) => {
-    const newFilters = { ...filters, category: category || undefined };
-    setFilters(newFilters);
-    applyFilters(transactions, searchQuery, newFilters);
-  };
-
-  const handleFilterType = (type: string) => {
-    const newFilters = { ...filters, type: type === "all" ? undefined : type };
-    setFilters(newFilters);
-    applyFilters(transactions, searchQuery, newFilters);
-  };
-
-  const handleClearFilters = () => {
-    setFilters({});
-    setSearchQuery("");
-    setFilteredTransactions(transactions);
-  };
-
   if (isLoading) {
     return (
       <div className="flex items-center justify-center h-full">
@@ -144,8 +92,8 @@ export default function DashboardPage() {
   }
 
   return (
-    <div className="space-y-6">
-      <div className="flex items-center justify-between">
+    <div className="space-y-6 animate-in fade-in slide-in-from-bottom-4 duration-500">
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div>
           <h1 className="text-3xl font-bold">Dashboard</h1>
           <p className="text-muted-foreground">
@@ -155,7 +103,7 @@ export default function DashboardPage() {
         <AddTransactionDialog onAdd={handleAddTransaction} />
       </div>
 
-      <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-4">
+      <div className="grid gap-4 grid-cols-1 sm:grid-cols-2 lg:grid-cols-4">
         <StatCard
           title="Total Balance"
           value={`₱${balance.toLocaleString("en-PH", {
@@ -191,21 +139,26 @@ export default function DashboardPage() {
         />
       </div>
 
-      <div className="space-y-4">
-        <h2 className="text-xl font-semibold">Recent Transactions</h2>
-        <SearchFilter
-          onSearch={handleSearch}
-          onFilterCategory={handleFilterCategory}
-          onFilterType={handleFilterType}
-          onClearFilters={handleClearFilters}
-          activeFilters={filters}
-        />
-        <TransactionTable
-          transactions={filteredTransactions}
-          onEdit={handleEditTransaction}
-          onDelete={handleDeleteTransaction}
-        />
-      </div>
+      <Card className="hover-elevate transition-all duration-200">
+        <CardHeader>
+          <div className="flex items-center justify-between">
+            <div>
+              <CardTitle>Recent Transactions</CardTitle>
+              <CardDescription>Your last 10 transactions</CardDescription>
+            </div>
+            <Button variant="outline" onClick={() => window.location.href = "/transactions"}>
+              View All
+            </Button>
+          </div>
+        </CardHeader>
+        <CardContent>
+          <TransactionTable
+            transactions={transactions.slice(0, 10)}
+            onEdit={handleEditTransaction}
+            onDelete={handleDeleteTransaction}
+          />
+        </CardContent>
+      </Card>
     </div>
   );
 }

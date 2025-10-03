@@ -19,7 +19,7 @@ export function StatCard({
   iconBg = "bg-primary/10",
 }: StatCardProps) {
   return (
-    <Card>
+    <Card className="hover-elevate transition-all duration-200">
       <CardHeader className="flex flex-row items-center justify-between gap-2 space-y-0 pb-2">
         <p className="text-sm text-muted-foreground">{title}</p>
         <div className={`flex h-8 w-8 items-center justify-center rounded-md ${iconBg}`}>
