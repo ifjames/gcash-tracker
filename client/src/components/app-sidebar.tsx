@@ -14,6 +14,8 @@ import {
 import { Avatar, AvatarFallback } from "@/components/ui/avatar";
 import { Button } from "@/components/ui/button";
 import { useLocation } from "wouter";
+import { useAuth } from "@/hooks/useAuth";
+import Swal from "sweetalert2";
 
 const menuItems = [
   {
@@ -40,6 +42,37 @@ const menuItems = [
 
 export function AppSidebar() {
   const [location] = useLocation();
+  const { user, logout } = useAuth();
+
+  const handleLogout = async () => {
+    const result = await Swal.fire({
+      title: "Logout?",
+      text: "Are you sure you want to logout?",
+      icon: "question",
+      showCancelButton: true,
+      confirmButtonColor: "hsl(222 47% 11%)",
+      cancelButtonColor: "hsl(214 32% 91%)",
+      confirmButtonText: "Yes, logout",
+      cancelButtonText: "Cancel",
+    });
+
+    if (result.isConfirmed) {
+      await logout();
+      Swal.fire({
+        title: "Logged Out",
+        text: "You have been logged out successfully.",
+        icon: "success",
+        timer: 1500,
+        showConfirmButton: false,
+      });
+    }
+  };
+
+  const userEmail = user?.email || "user@example.com";
+  const initials = userEmail
+    .split("@")[0]
+    .substring(0, 2)
+    .toUpperCase();
 
   return (
     <Sidebar>
@@ -81,18 +114,20 @@ export function AppSidebar() {
         <div className="flex items-center gap-3 rounded-lg p-2 hover-elevate active-elevate-2">
           <Avatar>
             <AvatarFallback className="bg-sidebar-accent text-sidebar-accent-foreground">
-              JD
+              {initials}
             </AvatarFallback>
           </Avatar>
           <div className="flex-1">
-            <p className="text-sm font-medium text-sidebar-foreground">John Doe</p>
-            <p className="text-xs text-sidebar-foreground/60">john@example.com</p>
+            <p className="text-sm font-medium text-sidebar-foreground truncate">
+              {userEmail.split("@")[0]}
+            </p>
+            <p className="text-xs text-sidebar-foreground/60 truncate">{userEmail}</p>
           </div>
           <Button
             variant="ghost"
             size="icon"
             data-testid="button-logout"
-            onClick={() => console.log("Logout triggered")}
+            onClick={handleLogout}
           >
             <LogOut className="h-4 w-4" />
           </Button>

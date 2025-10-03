@@ -1,59 +1,35 @@
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import { Wallet, TrendingUp, TrendingDown, Receipt } from "lucide-react";
 import { StatCard } from "@/components/stat-card";
 import { TransactionTable, Transaction } from "@/components/transaction-table";
 import { AddTransactionDialog } from "@/components/add-transaction-dialog";
 import { SearchFilter } from "@/components/search-filter";
-
-//todo: remove mock functionality
-const mockTransactions: Transaction[] = [
-  {
-    id: "1",
-    date: new Date(2025, 9, 1),
-    description: "Monthly Salary",
-    category: "Salary",
-    amount: 45000,
-    type: "income",
-  },
-  {
-    id: "2",
-    date: new Date(2025, 9, 3),
-    description: "Grocery Shopping",
-    category: "Food & Dining",
-    amount: 2500,
-    type: "expense",
-  },
-  {
-    id: "3",
-    date: new Date(2025, 9, 5),
-    description: "Freelance Project",
-    category: "Freelance",
-    amount: 15000,
-    type: "income",
-  },
-  {
-    id: "4",
-    date: new Date(2025, 9, 7),
-    description: "Electric Bill",
-    category: "Bills & Utilities",
-    amount: 3200,
-    type: "expense",
-  },
-  {
-    id: "5",
-    date: new Date(2025, 9, 10),
-    description: "Transportation",
-    category: "Transportation",
-    amount: 800,
-    type: "expense",
-  },
-];
+import { useAuth } from "@/hooks/useAuth";
+import { transactionService } from "@/services/transactionService";
+import Swal from "sweetalert2";
 
 export default function DashboardPage() {
-  const [transactions, setTransactions] = useState<Transaction[]>(mockTransactions);
-  const [filteredTransactions, setFilteredTransactions] = useState<Transaction[]>(mockTransactions);
+  const { user } = useAuth();
+  const [transactions, setTransactions] = useState<Transaction[]>([]);
+  const [filteredTransactions, setFilteredTransactions] = useState<Transaction[]>([]);
   const [searchQuery, setSearchQuery] = useState("");
   const [filters, setFilters] = useState<{ category?: string; type?: string }>({});
+  const [isLoading, setIsLoading] = useState(true);
+
+  useEffect(() => {
+    if (!user) return;
+
+    const unsubscribe = transactionService.subscribeToTransactions(
+      user.uid,
+      (newTransactions) => {
+        setTransactions(newTransactions);
+        applyFilters(newTransactions, searchQuery, filters);
+        setIsLoading(false);
+      }
+    );
+
+    return () => unsubscribe();
+  }, [user]);
 
   const totalIncome = transactions
     .filter((t) => t.type === "income")
@@ -65,26 +41,46 @@ export default function DashboardPage() {
 
   const balance = totalIncome - totalExpenses;
 
-  const handleAddTransaction = (newTransaction: Omit<Transaction, "id">) => {
-    const transaction: Transaction = {
-      ...newTransaction,
-      id: Date.now().toString(),
-    };
-    const updated = [transaction, ...transactions];
-    setTransactions(updated);
-    applyFilters(updated, searchQuery, filters);
-    console.log("Transaction added:", transaction);
+  const handleAddTransaction = async (newTransaction: Omit<Transaction, "id">) => {
+    if (!user) return;
+
+    try {
+      await transactionService.addTransaction(user.uid, newTransaction);
+      await Swal.fire({
+        title: "Success!",
+        text: "Transaction added successfully.",
+        icon: "success",
+        timer: 1500,
+        showConfirmButton: false,
+      });
+    } catch (error: any) {
+      Swal.fire({
+        title: "Error",
+        text: error.message || "Failed to add transaction",
+        icon: "error",
+      });
+    }
   };
 
   const handleEditTransaction = (transaction: Transaction) => {
     console.log("Edit transaction:", transaction);
+    Swal.fire({
+      title: "Edit Transaction",
+      text: "Edit functionality coming soon!",
+      icon: "info",
+    });
   };
 
-  const handleDeleteTransaction = (id: string) => {
-    const updated = transactions.filter((t) => t.id !== id);
-    setTransactions(updated);
-    applyFilters(updated, searchQuery, filters);
-    console.log("Transaction deleted:", id);
+  const handleDeleteTransaction = async (id: string) => {
+    try {
+      await transactionService.deleteTransaction(id);
+    } catch (error: any) {
+      Swal.fire({
+        title: "Error",
+        text: error.message || "Failed to delete transaction",
+        icon: "error",
+      });
+    }
   };
 
   const applyFilters = (
@@ -136,6 +132,17 @@ export default function DashboardPage() {
     setFilteredTransactions(transactions);
   };
 
+  if (isLoading) {
+    return (
+      <div className="flex items-center justify-center h-full">
+        <div className="text-center">
+          <div className="inline-block h-8 w-8 animate-spin rounded-full border-4 border-solid border-current border-r-transparent align-[-0.125em] motion-reduce:animate-[spin_1.5s_linear_infinite]" />
+          <p className="mt-2 text-muted-foreground">Loading transactions...</p>
+        </div>
+      </div>
+    );
+  }
+
   return (
     <div className="space-y-6">
       <div className="flex items-center justify-between">
@@ -164,8 +171,6 @@ export default function DashboardPage() {
             minimumFractionDigits: 2,
             maximumFractionDigits: 2,
           })}`}
-          change="+12.5%"
-          changeType="positive"
           icon={TrendingUp}
           iconBg="bg-chart-1/10"
         />
@@ -175,8 +180,6 @@ export default function DashboardPage() {
             minimumFractionDigits: 2,
             maximumFractionDigits: 2,
           })}`}
-          change="-8.2%"
-          changeType="negative"
           icon={TrendingDown}
           iconBg="bg-destructive/10"
         />
