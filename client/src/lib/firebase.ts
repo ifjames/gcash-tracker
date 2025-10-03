@@ -1,5 +1,5 @@
 import { initializeApp, getApps, type FirebaseApp } from "firebase/app";
-import { getAuth, type Auth } from "firebase/auth";
+import { getAuth, type Auth, browserSessionPersistence, setPersistence } from "firebase/auth";
 import { getFirestore, type Firestore } from "firebase/firestore";
 
 const firebaseConfig = {
@@ -23,6 +23,11 @@ try {
     app = initializeApp(firebaseConfig);
   }
   auth = getAuth(app);
+  
+  setPersistence(auth, browserSessionPersistence).catch((error) => {
+    console.error("Error setting persistence:", error);
+  });
+  
   db = getFirestore(app);
 } catch (error) {
   console.error("Firebase initialization error:", error);

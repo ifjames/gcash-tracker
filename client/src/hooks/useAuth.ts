@@ -38,10 +38,20 @@ export function useAuthState() {
       return;
     }
 
-    const unsubscribe = onAuthStateChanged(auth, (user) => {
-      setUser(user);
-      setLoading(false);
-    });
+    const unsubscribe = onAuthStateChanged(
+      auth,
+      (user) => {
+        setUser(user);
+        setLoading(false);
+      },
+      (error) => {
+        if (error.name !== 'AbortError') {
+          console.error("Auth state change error:", error);
+          setError(error.message);
+        }
+        setLoading(false);
+      }
+    );
 
     return unsubscribe;
   }, []);

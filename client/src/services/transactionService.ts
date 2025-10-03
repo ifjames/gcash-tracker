@@ -103,22 +103,30 @@ export const transactionService = {
       where("userId", "==", userId)
     );
 
-    const unsubscribe = onSnapshot(q, (querySnapshot) => {
-      const transactions: Transaction[] = querySnapshot.docs.map((doc) => {
-        const data = doc.data() as FirestoreTransaction;
-        return {
-          id: doc.id,
-          description: data.description,
-          amount: data.amount,
-          category: data.category,
-          type: data.type,
-          date: data.date.toDate(),
-        };
-      });
-      
-      const sortedTransactions = transactions.sort((a, b) => b.date.getTime() - a.date.getTime());
-      callback(sortedTransactions);
-    });
+    const unsubscribe = onSnapshot(
+      q,
+      (querySnapshot) => {
+        const transactions: Transaction[] = querySnapshot.docs.map((doc) => {
+          const data = doc.data() as FirestoreTransaction;
+          return {
+            id: doc.id,
+            description: data.description,
+            amount: data.amount,
+            category: data.category,
+            type: data.type,
+            date: data.date.toDate(),
+          };
+        });
+        
+        const sortedTransactions = transactions.sort((a, b) => b.date.getTime() - a.date.getTime());
+        callback(sortedTransactions);
+      },
+      (error) => {
+        if (error.name !== 'AbortError') {
+          console.error("Error in transaction subscription:", error);
+        }
+      }
+    );
 
     return unsubscribe;
   },
