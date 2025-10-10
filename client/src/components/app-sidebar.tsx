@@ -1,4 +1,4 @@
-import { Home, Receipt, TrendingUp, Settings, LogOut, Wallet } from "lucide-react";
+import { Home, Receipt, TrendingUp, LogOut, Wallet } from "lucide-react";
 import {
   Sidebar,
   SidebarContent,
@@ -32,11 +32,6 @@ const menuItems = [
     title: "Analytics",
     url: "/analytics",
     icon: TrendingUp,
-  },
-  {
-    title: "Settings",
-    url: "/settings",
-    icon: Settings,
   },
 ];
 

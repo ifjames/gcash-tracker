@@ -130,4 +130,19 @@ export const transactionService = {
 
     return unsubscribe;
   },
+
+  // Clear all transactions for a user
+  async clearAllTransactions(userId: string): Promise<void> {
+    const q = query(
+      collection(db, COLLECTION_NAME),
+      where("userId", "==", userId)
+    );
+    const querySnapshot = await getDocs(q);
+    
+    const deletePromises = querySnapshot.docs.map((doc) => 
+      deleteDoc(doc.ref)
+    );
+    
+    await Promise.all(deletePromises);
+  },
 };

@@ -13,7 +13,6 @@ import LoginPage from "@/pages/login";
 import DashboardPage from "@/pages/dashboard";
 import TransactionsPage from "@/pages/transactions";
 import AnalyticsPage from "@/pages/analytics";
-import SettingsPage from "@/pages/settings";
 import NotFound from "@/pages/not-found";
 
 function Router() {
@@ -28,7 +27,6 @@ function Router() {
       <Route path="/" component={DashboardPage} />
       <Route path="/transactions" component={TransactionsPage} />
       <Route path="/analytics" component={AnalyticsPage} />
-      <Route path="/settings" component={SettingsPage} />
       <Route component={NotFound} />
     </Switch>
   );
