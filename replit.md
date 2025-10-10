@@ -4,6 +4,13 @@
 
 GCash Tracker is a modern web application for managing personal financial transactions. The application provides a clean, professional dashboard for tracking income and expenses with real-time updates, filtering capabilities, and detailed transaction management. Built with a focus on user experience, it features a Shopify-inspired design aesthetic with both light and dark mode support.
 
+## Recent Changes (October 10, 2025)
+
+- **Removed Settings Page**: Settings page has been removed from the application. Theme toggle is now in the header, and logout is in the sidebar footer.
+- **Excel Import/Export**: Added full Excel (.xlsx) import/export functionality on the Transactions page via a dropdown menu using the xlsx library
+- **Clear All Data**: Added bulk delete functionality to remove all user transactions with confirmation dialog
+- **Data Management Menu**: Consolidated data operations (Export to Excel, Import from Excel, Clear All Data) in a dropdown menu on the Transactions page
+
 ## User Preferences
 
 Preferred communication style: Simple, everyday language.
@@ -107,8 +114,9 @@ Preferred communication style: Simple, everyday language.
 **UI Component Libraries**
 - **Radix UI**: Accessible component primitives (40+ packages)
 - **Lucide React**: Icon library
-- **Recharts**: Charting library (configured but not yet implemented)
+- **Recharts**: Charting library for analytics visualizations (Bar, Line, Pie charts)
 - **SweetAlert2**: Modal dialogs for confirmations
+- **xlsx (SheetJS)**: Excel file reading and writing for data import/export
 
 **Development Tools**
 - **Replit Platform**: Development environment with custom plugins
